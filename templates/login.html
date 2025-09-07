@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Login - Vehicle Parking System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card login-card">
+            <div class="card-header text-center">
+                <h2 class="text-danger">Vehicle Parking System</h2>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% if admin_login %}
+                    
+                    <div class="col-md-12">
+                        <div class="login-form">
+                            <h4 class="mb-3">Admin Login</h4>
+                            <form method="POST" action="{{ url_for('admin.login') }}">
+                                <div class="mb-3">
+                                    <label for="email" class="form-label">Admin Email ID:</label>
+                                    <input type="email" class="form-control" id="email" name="email" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="password" class="form-label">Password:</label>
+                                    <input type="password" class="form-control" id="password" name="password" required>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100">Login</button>
+                            </form>
+                            <div class="text-center mt-3">
+                                <small>Admin Credentials: admin@parking.com / admin123</small>
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    
+                    <div class="col-md-6">
+                        <div class="login-form">
+                            <h4 class="mb-3">User Login</h4>
+                            <form method="POST" action="{{ url_for('user.login') }}">
+                                <div class="mb-3">
+                                    <label for="email" class="form-label">Registered Email ID:</label>
+                                    <input type="email" class="form-control" id="email" name="email" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="password" class="form-label">Password:</label>
+                                    <input type="password" class="form-control" id="password" name="password" required>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100">Login</button>
+                            </form>
+                            <div class="text-center mt-3">
+                                <a href="{{ url_for('register') }}" class="text-warning">Create Account?</a>
+                            </div>
+                            <div class="text-center mt-2">
+                                <a href="{{ url_for('admin.login') }}" class="text-muted small">Admin? Login here</a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    
+                    <div class="col-md-6">
+                        <div class="signup-form">
+                            <h4 class="mb-3">User Signup</h4>
+                            <form method="POST" action="{{ url_for('user.register') }}">
+                                <div class="mb-3">
+                                    <label for="reg_email" class="form-label">Email ID (Username):</label>
+                                    <input type="email" class="form-control" id="reg_email" name="email" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="reg_password" class="form-label">Password:</label>
+                                    <input type="password" class="form-control" id="reg_password" name="password" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="fullname" class="form-label">Full name:</label>
+                                    <input type="text" class="form-control" id="fullname" name="fullname" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="address" class="form-label">Address:</label>
+                                    <textarea class="form-control" id="address" name="address" rows="3" required></textarea>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="pin_code" class="form-label">Pin Code:</label>
+                                    <input type="text" class="form-control" id="pin_code" name="pin_code" required>
+                                </div>
+                                <button type="submit" class="btn btn-success w-100">Register</button>
+                            </form>
+                            <div class="text-center mt-3">
+                                <a href="{{ url_for('index') }}" class="text-warning">Login here!</a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

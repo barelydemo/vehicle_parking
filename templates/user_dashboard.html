@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}User Dashboard{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h3>Welcome, {{ user.fullname }}!</h3>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">
+        <h5>Recent Parking History</h5>
+    </div>
+    <div class="card-body">
+        {% if bookings %}
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Location</th>
+                        <th>Vehicle No</th>
+                        <th>Timestamp</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for booking in bookings %}
+                    <tr>
+                        <td>{{ booking.id }}</td>
+                        <td>{{ booking.spot.lot.name }}</td>
+                        <td>{{ booking.vehicle_number }}</td>
+                        <td>{{ booking.start_time.strftime('%d/%m/%Y %H:%M') }}</td>
+                        <td>
+                            {% if booking.status == 'active' %}
+                            <a href="{{ url_for('user.release_form', booking_id=booking.id) }}"
+                                class="btn btn-sm btn-danger">Release</a>
+                            {% elif booking.status == 'completed' %}
+                            <span class="badge bg-success">Parked Out</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center text-muted">
+            <p>No parking history found.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+
+<div class="card">
+    <div class="card-header">
+        <h5>Search Parking @location/pin code</h5>
+    </div>
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('user.search') }}">
+            <div class="row">
+                <div class="col-md-3">
+                    <select name="search_by" class="form-select">
+                        <option value="location">Search by Location</option>
+                        <option value="pin_code">Search by Pin Code</option>
+                        <option value="name">Search by Name</option>
+                    </select>
+                </div>
+                <div class="col-md-7">
+                    <input type="text" class="form-control" name="q" placeholder="Enter location, pin code, or name">
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">Search</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Register - Vehicle Parking System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header text-center">
+                <h2 class="text-danger">User Registration</h2>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('user.register') }}">
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email ID (Username):</label>
+                        <input type="email" class="form-control" id="email" name="email" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password:</label>
+                        <input type="password" class="form-control" id="password" name="password" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="fullname" class="form-label">Full name:</label>
+                        <input type="text" class="form-control" id="fullname" name="fullname" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="address" class="form-label">Address:</label>
+                        <textarea class="form-control" id="address" name="address" rows="3" required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="pin_code" class="form-label">Pin Code:</label>
+                        <input type="text" class="form-control" id="pin_code" name="pin_code" required>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">Register</button>
+                </form>
+                <div class="text-center mt-3">
+                    <a href="{{ url_for('index') }}" class="text-primary">Already have an account? Login here!</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

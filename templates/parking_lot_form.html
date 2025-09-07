@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Edit' if mode == 'edit' else 'Add' }} Parking Lot{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4>{{ 'Edit Parking Lot' if mode == 'edit' else 'New Parking Lot' }}</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Prime Location Name:</label>
+                        <input type="text" class="form-control" id="name" name="name" 
+                               value="{{ lot.name if lot else '' }}" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="address" class="form-label">Address:</label>
+                        <textarea class="form-control" id="address" name="address" rows="3" required>{{ lot.address if lot else '' }}</textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="pin_code" class="form-label">Pin Code:</label>
+                        <input type="text" class="form-control" id="pin_code" name="pin_code" 
+                               value="{{ lot.pin_code if lot else '' }}" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="price_per_hour" class="form-label">Price (per hour):</label>
+                        <input type="number" step="0.01" class="form-control" id="price_per_hour" name="price_per_hour" 
+                               value="{{ lot.price_per_hour if lot else '' }}" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="max_spots" class="form-label">Maximum spots:</label>
+                        <input type="number" class="form-control" id="max_spots" name="max_spots" 
+                               value="{{ lot.max_spots if lot else '' }}" required>
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            {{ 'Update' if mode == 'edit' else 'Add' }}
+                        </button>
+                        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,266 @@
+{% extends "base.html" %}
+
+{% block title %}Advanced Search Portal{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+    <div class="card-header">
+        <h4><i data-feather="search"></i> Comprehensive Search Interface</h4>
+    </div>
+    <div class="card-body">
+        <form method="GET" id="advancedSearchForm">
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <label class="form-label">Search Entity Type</label>
+                    <select name="search_type" class="form-select" id="searchTypeSelector">
+                        <option value="parking_lots" {{ 'selected' if search_type == 'parking_lots' }}>Parking Facilities</option>
+                        <option value="customers" {{ 'selected' if search_type == 'customers' }}>Registered Customers</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Search Criteria</label>
+                    <select name="search_by" class="form-select" id="searchBySelector"></select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Search Term</label>
+                    <input type="text" class="form-control" name="q" placeholder="Enter search term..." value="{{ query }}" required>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary btn-lg w-100">
+                        <i data-feather="search"></i> Execute Search Query
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if query %}
+<div class="mb-4">
+    <h4><i data-feather="filter"></i> Search Results for "{{ query }}"</h4>
+    <p class="text-muted">Showing results from {{ search_type|replace('_', ' ')|title }} search</p>
+</div>
+
+
+{% if search_type == 'parking_lots' and lots %}
+<div class="row">
+    {% for facility in lots %}
+    <div class="col-md-6 mb-4">
+        <div class="card parking-facility-card shadow-sm">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i data-feather="map-pin"></i> {{ facility.name }}</h5>
+                <div class="btn-group">
+                    <a href="{{ url_for('admin.edit_lot', lot_id=facility.id) }}" class="btn btn-sm btn-outline-primary">
+                        <i data-feather="edit-2"></i> Modify
+                    </a>
+                    <a href="{{ url_for('admin.delete_lot', lot_id=facility.id) }}" 
+                       class="btn btn-sm btn-outline-danger" 
+                       onclick="return confirm('Permanently delete this parking facility?')">
+                        <i data-feather="trash-2"></i> Remove
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="facility-details mb-3">
+                    <p class="text-muted"><i data-feather="map"></i> {{ facility.address }}</p>
+                    <div class="row">
+                        <div class="col-6">
+                            <small class="text-muted">Postal Code:</small><br>
+                            <strong>{{ facility.pin_code }}</strong>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted">Hourly Rate:</small><br>
+                            <strong>₹{{ facility.price_per_hour }}</strong>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="occupancy-info mb-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span>Occupancy Status:</span>
+                        <span class="badge bg-{{ 'success' if facility.available_spots > 0 else 'danger' }}">
+                            {{ facility.occupied_spots }}/{{ facility.max_spots }} occupied
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="parking-spots-container">
+                    <div class="parking-grid">
+                        {% for spot in facility.spots %}
+                            <div class="parking-spot-wrapper position-relative">
+                                <div class="parking-spot {{ 'occupied' if spot.is_occupied else 'available' }}" 
+                                     data-bs-toggle="tooltip" 
+                                     title="Spot {{ spot.spot_number }} - {{ 'Occupied' if spot.is_occupied else 'Available' }}"
+                                     onclick="viewSpotDetails({{ spot.id }})">
+                                    {{ spot.spot_number }}
+                                </div>
+                                {% if not spot.is_occupied %}
+                                <button class="spot-delete-btn btn btn-sm btn-danger" 
+                                        onclick="deleteSpot({{ spot.id }}, event)"
+                                        title="Delete this spot">
+                                    <i data-feather="x" style="width: 10px; height: 10px;"></i>
+                                </button>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <div class="mt-3">
+                    <small class="text-muted">
+                        <span class="badge bg-success">Available</span>
+                        <span class="badge bg-danger ms-2">Occupied</span>
+                        <span class="text-muted ms-2">Click spots for details • Click × to delete available spots</span>
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+
+{% if search_type == 'customers' and users %}
+<div class="row">
+    {% for customer in users %}
+    <div class="col-md-6 mb-4">
+        <div class="card customer-profile-card shadow-sm">
+            <div class="card-header">
+                <h5 class="mb-0"><i data-feather="user"></i> {{ customer.fullname }}</h5>
+            </div>
+            <div class="card-body">
+                <div class="customer-details">
+                    <div class="row mb-2">
+                        <div class="col-4"><strong>Email:</strong></div>
+                        <div class="col-8">{{ customer.email }}</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-4"><strong>Address:</strong></div>
+                        <div class="col-8">{{ customer.address }}</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-4"><strong>Postal Code:</strong></div>
+                        <div class="col-8">{{ customer.pin_code }}</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-4"><strong>Registered:</strong></div>
+                        <div class="col-8">{{ customer.created_at.strftime('%Y-%m-%d') }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+
+{% if (search_type == 'parking_lots' and not lots) or (search_type == 'customers' and not users) %}
+<div class="col-12">
+    <div class="text-center text-muted py-5">
+        <i data-feather="search" style="width: 48px; height: 48px; opacity: 0.3;"></i>
+        <h5 class="mt-3">No Results Found</h5>
+        <p>No {{ search_type|replace('_', ' ')|lower }} match your search criteria for "{{ query }}"</p>
+    </div>
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+
+var searchStuff = {
+    parking_lots: [
+        {value: 'location', text: 'Location Address'},
+        {value: 'pin_code', text: 'Postal Code'}, 
+        {value: 'facility_name', text: 'Facility Name'},
+        {value: 'price_threshold', text: 'Max Price (₹/hour)'}
+    ],
+    customers: [
+        {value: 'customer_name', text: 'Customer Name'}, 
+        {value: 'email_address', text: 'Email Address'},
+        {value: 'postal_code', text: 'Postal Code'},
+        {value: 'residential_address', text: 'Residential Address'}
+    ]
+};
+
+function updateSearchCriteria() {
+var typeSelector = document.getElementById('searchTypeSelector');
+var selectedValue = typeSelector.value;
+var searchBy = document.getElementById('searchBySelector');
+var currentValue = searchBy.value;
+
+
+searchBy.innerHTML = '';
+
+var options = searchStuff[selectedValue];
+if (!options) {
+options = [];
+}
+
+var i = 0;
+while (i < options.length) {
+var opt = options[i];
+var newOpt = document.createElement('option');
+newOpt.value = opt.value;
+newOpt.textContent = opt.text;
+
+if (opt.value === currentValue) {
+newOpt.selected = true;
+}
+
+searchBy.appendChild(newOpt);
+i++;
+}
+}
+
+
+document.addEventListener('DOMContentLoaded', function() {
+    const searchTypeSelector = document.getElementById('searchTypeSelector');
+    searchTypeSelector.addEventListener('change', updateSearchCriteria);
+    
+    updateSearchCriteria();
+    
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl)
+    });
+    
+    feather.replace();
+});
+
+function viewSpotDetails(spotId) {
+    window.location.href = `/admin/spot/${spotId}`;
+}
+
+function deleteSpot(spotId, event) {
+    event.stopPropagation();
+
+    var confirmDelete = confirm('Are you sure you want to permanently delete this parking spot? This action cannot be undone.');
+    if (confirmDelete) {
+        fetch('/admin/spot/' + spotId + '/delete', {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(function(response) {
+            if (response.ok) {
+                window.location.reload();
+            } else {
+                alert('Error deleting parking spot. Please try again.');
+            }
+        })
+        .catch(function(error) {
+            console.log('Error:', error);
+            alert('Error deleting parking spot. Please try again.');
+        });
+    }
+}
+</script>
+
+{% endblock %}

@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <h2>Parking Lots</h2>
+            <a href="{{ url_for('admin.add_lot') }}" class="btn btn-primary">+ Add Lot</a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    {% for lot in lots %}
+    <div class="col-md-6 mb-4">
+        <div class="card parking-lot-card">
+            <div class="card-header d-flex justify-content-between">
+                <h5>{{ lot.name }}</h5>
+                <div>
+                    <a href="{{ url_for('admin.edit_lot', lot_id=lot.id) }}"
+                        class="btn btn-sm btn-outline-primary">Edit</a>
+                    <a href="{{ url_for('admin.delete_lot', lot_id=lot.id) }}" class="btn btn-sm btn-outline-danger"
+                        onclick="return confirm('Are you sure?')">Delete</a>
+                </div>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">{{ lot.address }}</p>
+                <p><strong>Occupied:</strong> {{ lot.occupied_spots }}/{{ lot.max_spots }}</p>
+
+
+                <div class="parking-units-container">
+                    <div class="parking-management-grid">
+                        {% for parking_unit in lot.spots %}
+                        <div class="parking-unit-wrapper position-relative">
+                            <div class="parking-unit {{ 'occupied-status' if parking_unit.is_occupied else 'available-status' }}"
+                                data-bs-toggle="tooltip"
+                                title="Unit {{ parking_unit.spot_number }} - {{ 'Currently Occupied' if parking_unit.is_occupied else 'Available for Booking' }}"
+                                onclick="inspectParkingUnit({{ parking_unit.id }})">
+                                {{ parking_unit.spot_number }}
+                            </div>
+                            {% if not parking_unit.is_occupied %}
+                            <button class="unit-removal-btn btn btn-sm btn-danger"
+                                onclick="removeParkingUnit({{ parking_unit.id }}, event)"
+                                title="Remove this parking unit permanently">
+                                <i data-feather="x" style="width: 12px; height: 12px;"></i>
+                            </button>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="mt-3">
+                    <small class="text-muted">
+                        <span class="badge bg-success">Available Units</span>
+                        <span class="badge bg-danger ms-2">Occupied Units</span>
+                        <span class="text-muted ms-2">Click units for details • Hover over available units to
+                            remove</span>
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+
+    {% if not lots %}
+    <div class="col-12">
+        <div class="text-center">
+            <p class="text-muted">No parking lots created yet.</p>
+            <a href="{{ url_for('admin.add_lot') }}" class="btn btn-primary">Create First Parking Lot</a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+
+    function inspectParkingUnit(unitId) {
+        window.location.href = '/admin/spot/' + unitId;
+    }
+
+    function removeParkingUnit(unitId, event) {
+        event.stopPropagation();
+
+        var userConfirmed = confirm('Are you sure you want to permanently remove this parking unit? This action cannot be undone.');
+
+        if (userConfirmed == true) {
+            var xhr = new XMLHttpRequest();
+            xhr.open('GET', '/admin/spot/' + unitId + '/delete', true);
+            xhr.onreadystatechange = function () {
+                if (xhr.readyState == 4) {
+                    if (xhr.status == 200) {
+                        window.location.reload();
+                    } else {
+                        alert('Error removing parking unit. Please try again.');
+                    }
+                }
+            };
+            xhr.send();
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        console.log("Page loaded");
+
+        var tooltips = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+        console.log("Found " + tooltips.length + " tooltips");
+
+        var j = 0;
+        while (j < tooltips.length) {
+            try {
+                new bootstrap.Tooltip(tooltips[j]);
+            } catch (e) {
+                console.log("Tooltip error: " + e);
+            }
+            j++;
+        }
+
+        if (typeof feather !== 'undefined') {
+            feather.replace();
+            console.log("Icons loaded");
+        } else {
+            console.log("Feather not found");
+        }
+    });
+</script>
+
+{% endblock %}

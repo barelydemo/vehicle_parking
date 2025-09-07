@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}User Summary{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h3>Your Parking Summary</h3>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="card-title">Total Bookings</h5>
+                <h3 class="text-primary">{{ stats.total_bookings }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="card-title">Active Bookings</h5>
+                <h3 class="text-warning">{{ stats.active_bookings }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="card-title">Completed</h5>
+                <h3 class="text-success">{{ stats.completed_bookings }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="card-title">Total Spent</h5>
+                <h3 class="text-info">₹{{ stats.total_spent }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Summary Chart -->
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-header text-center">
+                <h5>Summary on already used parking spots</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="summaryChart" width="400" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Summary Chart (Bar Chart)
+const summaryCtx = document.getElementById('summaryChart').getContext('2d');
+const summaryChart = new Chart(summaryCtx, {
+    type: 'bar',
+    data: {
+        labels: ['Total Bookings', 'Active', 'Completed'],
+        datasets: [{
+            label: 'Parking Usage',
+            data: [{{ stats.total_bookings }}, {{ stats.active_bookings }}, {{ stats.completed_bookings }}],
+            backgroundColor: [
+                'rgba(23, 162, 184, 0.8)',
+                'rgba(255, 193, 7, 0.8)',
+                'rgba(40, 167, 69, 0.8)'
+            ],
+            borderColor: [
+                'rgba(23, 162, 184, 1)',
+                'rgba(255, 193, 7, 1)',
+                'rgba(40, 167, 69, 1)'
+            ],
+            borderWidth: 1
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                beginAtZero: true
+            }
+        }
+    }
+});
+</script>
+{% endblock %}

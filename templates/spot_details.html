@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Parking Spot Details{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h4>{{ 'Occupied Parking Spot Details' if spot.is_occupied else 'View/Delete Parking Spot' }}</h4>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label">ID:</label>
+                    <input type="text" class="form-control" value="{{ spot.id }}" readonly>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Parking Lot:</label>
+                    <input type="text" class="form-control" value="{{ spot.lot.name }}" readonly>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Spot Number:</label>
+                    <input type="text" class="form-control" value="{{ spot.spot_number }}" readonly>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Status:</label>
+                    <input type="text" class="form-control"
+                        value="{{ 'Occupied' if spot.is_occupied else 'Available' }}" readonly>
+                </div>
+
+                {% if current_booking %}
+                <hr>
+                <h5>Current Booking Details:</h5>
+                <div class="mb-3">
+                    <label class="form-label">Customer ID:</label>
+                    <input type="text" class="form-control" value="{{ current_booking.user.fullname }}" readonly>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Vehicle Number:</label>
+                    <input type="text" class="form-control" value="{{ current_booking.vehicle_number }}" readonly>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Date/Time of Parking:</label>
+                    <input type="text" class="form-control"
+                        value="{{ current_booking.start_time.strftime('%d/%m/%Y %H:%M') }}" readonly>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Est. Parking Cost:</label>
+                    <input type="text" class="form-control" value="₹{{ spot.lot.price_per_hour }}/hour" readonly>
+                </div>
+                {% endif %}
+
+                <div class="d-flex gap-2">
+                    {% if not spot.is_occupied %}
+                    <a href="{{ url_for('admin.delete_spot', spot_id=spot.id) }}" class="btn btn-danger"
+                        onclick="return confirm('Are you sure?')">Delete</a>
+                    {% endif %}
+                    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">Close</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

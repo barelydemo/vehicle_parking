@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Search Parking{% endblock %}
+
+{% block content %}
+<!-- Search Form -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET">
+            <div class="row">
+                <div class="col-md-3">
+                    <select name="search_by" class="form-select">
+                        <option value="location" {{ 'selected' if search_by == 'location' }}>Search by Location</option>
+                        <option value="pin_code" {{ 'selected' if search_by == 'pin_code' }}>Search by Pin Code</option>
+                        <option value="name" {{ 'selected' if search_by == 'name' }}>Search by Name</option>
+                    </select>
+                </div>
+                <div class="col-md-7">
+                    <input type="text" class="form-control" name="q" placeholder="Search string" value="{{ query }}">
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">Search</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if query %}
+<div class="mb-3">
+    <h5>Parking Lots @ {{ query }}</h5>
+</div>
+
+{% if lots %}
+<div class="row">
+    {% for lot in lots %}
+    <div class="col-md-12 mb-3">
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Address</th>
+                                <th>Availability</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>{{ lot.id }}</td>
+                                <td>{{ lot.address }}</td>
+                                <td>{{ lot.available_spots }}</td>
+                                <td>
+                                    {% if lot.available_spots > 0 %}
+                                        <a href="{{ url_for('user.book_spot_form', lot_id=lot.id) }}" 
+                                           class="btn btn-sm btn-success">Book</a>
+                                    {% else %}
+                                        <span class="text-muted">Full</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center text-muted">
+    <p>No parking lots found with available spots matching your search.</p>
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}

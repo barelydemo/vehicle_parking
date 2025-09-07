@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Summary{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2>Summary - Statistical Charts</h2>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="card-title">Total Lots</h5>
+                <h3 class="text-primary">{{ stats.total_lots }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="card-title">Total Spots</h5>
+                <h3 class="text-info">{{ stats.total_spots }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="card-title">Occupied</h5>
+                <h3 class="text-danger">{{ stats.occupied_spots }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="card-title">Available</h5>
+                <h3 class="text-success">{{ stats.available_spots }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="card-title">Total Users</h5>
+                <h3 class="text-secondary">{{ stats.total_users }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="card-title">Active Bookings</h5>
+                <h3 class="text-warning">{{ stats.active_bookings }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="card-title">Total Revenue</h5>
+                <h3 class="text-success">₹{{ stats.total_revenue }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Summary on available and occupied parking lots</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="occupancyChart" width="400" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Revenue from each parking lot</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="revenueChart" width="400" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const occupancyCtx = document.getElementById('occupancyChart').getContext('2d');
+    const occupancyChart = new Chart(occupancyCtx, {
+        type: 'bar',
+        data: {
+            labels: ['Available', 'Occupied', 'Total'],
+            datasets: [{
+                label: 'Parking Spots',
+                data: [{{ stats.available_spots }}, {{ stats.occupied_spots }}, {{ stats.total_spots }}],
+    backgroundColor: [
+        'rgba(40, 167, 69, 0.8)',
+        'rgba(220, 53, 69, 0.8)',
+        'rgba(23, 162, 184, 0.8)'
+    ],
+        borderColor: [
+            'rgba(40, 167, 69, 1)',
+            'rgba(220, 53, 69, 1)',
+            'rgba(23, 162, 184, 1)'
+        ],
+            borderWidth: 1
+        }]
+    },
+    options: {
+        responsive: true,
+            scales: {
+            y: {
+                beginAtZero: true
+            }
+        }
+    }
+});
+
+    const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+    const revenueData = {{ stats.lot_revenue | tojson }};
+    const lotNames = Object.keys(revenueData);
+    const revenueValues = Object.values(revenueData);
+
+    const revenueChart = new Chart(revenueCtx, {
+        type: 'doughnut',
+        data: {
+            labels: lotNames.length > 0 ? lotNames : ['No Data'],
+            datasets: [{
+                data: revenueValues.length > 0 ? revenueValues : [1],
+                backgroundColor: [
+                    'rgba(255, 99, 132, 0.8)',
+                    'rgba(54, 162, 235, 0.8)',
+                    'rgba(255, 205, 86, 0.8)',
+                    'rgba(75, 192, 192, 0.8)',
+                    'rgba(153, 102, 255, 0.8)',
+                    'rgba(255, 159, 64, 0.8)'
+                ],
+                borderColor: [
+                    'rgba(255, 99, 132, 1)',
+                    'rgba(54, 162, 235, 1)',
+                    'rgba(255, 205, 86, 1)',
+                    'rgba(75, 192, 192, 1)',
+                    'rgba(153, 102, 255, 1)',
+                    'rgba(255, 159, 64, 1)'
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}
